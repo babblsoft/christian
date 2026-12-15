@@ -1,7 +1,7 @@
 import React from 'react';
 import { Link } from 'react-router-dom';
 import { motion } from 'framer-motion';
-import { Star, Users, Sparkles, Heart, ShieldCheck, Music, Palette, BookOpen, CloudDownload, CloudUpload } from 'lucide-react';
+import { Star, Users, Sparkles, Heart, ShieldCheck, Music, Palette } from 'lucide-react';
 
 const kids = [
   {
@@ -40,7 +40,7 @@ const kids = [
     avatar: '👶',
     icon: <ShieldCheck size={22} fill="#a78bfa" />,
   },
-];
+]
 
 const twins = [
   {
@@ -50,7 +50,6 @@ const twins = [
     subtitle: 'STEM & CSAT Prep',
     color: 'emerald',
     avatar: '👦',
-    color2: 'neon-green',
   },
   {
     id: 'krayz',
@@ -59,21 +58,20 @@ const twins = [
     subtitle: 'STEM & CSAT Prep',
     color: 'cobalt',
     avatar: '👦',
-    color2: 'electric-blue',
   },
 ];
 
 const epico = {
   name: 'Epico AI Mentor',
   subtitle: 'In Loving Memory of Late Dr. Engr. Njasi Okereke Okore Paul',
-  description: 'Warm, wise, encouraging family AI mentor modeled after late Dr. Engr. Njasi Okereke Okore Paul. Adapts tone by age: playful stories for Zazi & Michael; interactive science & math for Ostar & Somma; engineering & Python mentoring for twin builders.',
+  description: 'Warm, wise, encouraging family AI mentor modeled after late Dr. Engr. Njasi Okereke Okore Paul. Adapts tone and explanations automatically by user age.',
 };
 
 const features = [
   { icon: '🎮', title: 'Gamified Learning', desc: 'Star wallets, math speed games, trivia challenges that award stars for every win.' },
   { icon: '📚', title: 'Age-Tailored Dashboards', desc: 'Each child gets their own world — Samuel (Gold), Nmesoma (Pink), Chiemerie (Red), Chizaram (Lavender/Mint).' },
   { icon: '👨‍👩‍👧‍👦', title: 'Parent Control Hub', desc: '4-digit PIN protected. Manage stars, create tasks, approve rewards, and back up/restore family data as JSON.' },
-  { icon: '🤖', title: 'Epico AI Mentor', desc: 'Warm,wise, encouraging AI mentor adapted by age. Accessible from every dashboard via a glowing drawer.' },
+  { icon: '🤖', title: 'Epico AI Mentor', desc: 'Accessible from every dashboard via a glowing "Ask Epico" drawer. Adapts tone by age.' },
   { icon: '💬', title: 'Family Live Chat', desc: 'Real-time chat room across all dashboards. Group channel "Christian & Okorie House". Emoji reactions & doodle sharing.' },
   { icon: '🎨', title: 'Korean Glassmorphism UI', desc: 'Frosted glass panels, backdrop-blur-xl, glowing borders, rounded pill cards, bouncy micro-animations.' },
 ];
@@ -89,8 +87,6 @@ export default function Landing() {
   return (
     <div className="min-h-screen bg-gradient-to-br from-slate-50 via-indigo-50 to-purple-100 px-4 md:px-6 py-12 md:py-20">
       <div className="max-w-7xl mx-auto">
-        
-        {/* Header */}
         <header className="mb-12 md:mb-20">
           <nav className="flex items-center justify-between mb-8">
             <div className="flex items-center gap-3">
@@ -103,12 +99,10 @@ export default function Landing() {
                 Christian & Okorie <span className="text-gold-500">Family Hub</span>
               </span>
             </div>
-            <div className="hidden md:block">
-              <div className="flex items-center gap-4">
-                <a href="/login" className="btn-glow px-5 py-2.5 text-lg font-medium">
-                  Enter the Hub
-                </a>
-              </div>
+            <div>
+              <a href="/login" className="btn-glow px-5 py-2.5 text-lg font-medium">
+                Enter the Hub
+              </a>
             </div>
           </nav>
 
@@ -130,7 +124,6 @@ export default function Landing() {
           </p>
         </header>
 
-        {/* Twins Section */}
         <section className="mb-16 md:mb-20">
           <motion.h2
             initial={{ opacity: 0, y: 20 }}
@@ -143,9 +136,9 @@ export default function Landing() {
             {twins.map((t) => (
               <div
                 key={t.id}
-                className="glass-card p-6 rounded-2xl text-center border-l-4 border-" + t.color
+                className="glass-card p-6 rounded-2xl text-center border-l-4 border-emerald-500"
               >
-                <div className="w-14 h-14 rounded-2xl mx-auto mb-4 " + t.color2 + "20">
+                <div className="w-14 h-14 rounded-2xl mx-auto mb-4 emerald-500">
                   {t.avatar}
                 </div>
                 <h3 className="text-xl font-bold text-slate-800 mb-1">{t.name}</h3>
@@ -156,7 +149,6 @@ export default function Landing() {
           </div>
         </section>
 
-        {/* Epico AI Mentor */}
         <section className="mb-16 md:mb-20">
           <motion.div
             initial={{ opacity: 0, y: 20 }}
@@ -174,7 +166,6 @@ export default function Landing() {
           </motion.div>
         </section>
 
-        {/* Kids Showcase */}
         <section className="mb-16 md:mb-20">
           <motion.h2
             initial={{ opacity: 0, y: 20 }}
@@ -188,7 +179,7 @@ export default function Landing() {
             {kids.map((k) => (
               <div
                 key={k.id}
-                className="glass-card p-5 rounded-3xl text-center border-l-4 border-" + k.color
+                className="glass-card p-5 rounded-3xl text-center border-l-4 border-from-gold-500"
               >
                 <div className="w-14 h-14 rounded-2xl flex items-center justify-center text-3xl mx-auto mb-3 shadow-lg">
                   {k.avatar}
@@ -200,7 +191,6 @@ export default function Landing() {
           </div>
         </section>
 
-        {/* Features Section */}
         <section className="mb-16 md:mb-20">
           <motion.h2
             initial={{ opacity: 0, y: 20 }}
@@ -212,11 +202,8 @@ export default function Landing() {
           </motion.h2>
           <div className="grid md:grid-cols-3 gap-6">
             {features.map((f) => (
-              <div
-                key={f.icon}
-                className="glass-card p-6 rounded-2xl text-center border border-white/60"
-              >
-                <div className="w-12 h-12 rounded-2xl mx-auto mb-5 " + f.icon.substring(0,1) + "text-gold-500">
+              <div key={f.icon} className="glass-card p-6 rounded-2xl text-center border border-white/60">
+                <div className="w-12 h-12 rounded-2xl mx-auto mb-5 text-gold-500">
                   {f.icon}
                 </div>
                 <h3 className="text-base font-bold text-slate-800 mb-3">{f.title}</h3>
@@ -226,7 +213,6 @@ export default function Landing() {
           </div>
         </section>
 
-        {/* Family Section */}
         <section className="mb-16 md:mb-20">
           <motion.h2
             initial={{ opacity: 0, y: 20 }}
@@ -255,8 +241,7 @@ export default function Landing() {
           </div>
         </section>
 
-        {/* CTA */}
-        <div className="mt-20 pt-12 border-t border-white/60">
+        <section className="mb-20 pt-12 border-t border-white/60">
           <motion.div
             initial={{ opacity: 0, y: 30 }}
             animate={{ opacity: 1, y: 0 }}
@@ -278,7 +263,6 @@ export default function Landing() {
             </div>
           </motion.div>
         </section>
-
       </div>
     </div>
   );
