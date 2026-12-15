@@ -1,0 +1,8 @@
+[build]
+  publish = "dist"
+  function = "dist/functions"
+
+[[redirects]]
+  from = "/*"
+  to = "/index.html"
+  status = 200
