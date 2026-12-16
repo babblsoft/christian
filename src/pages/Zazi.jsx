@@ -1,6 +1,6 @@
 import React, { useState, useRef, useEffect } from 'react';
 import { motion } from 'framer-motion';
-import { Star, Music, Image, RotateCw, Speaker } from 'lucide-react';
+import { Star, Music, Image, RotateCw, Save } from 'lucide-react';
 import { StarWallet } from '../components/StarWallet';
 import { GlassPanel, GlassCard } from '../components/GlassPanel';
 import { storageEngine } from '../services/storageEngine';
@@ -23,6 +23,7 @@ export default function Zazi() {
   const [active, setActive] = useState(null);
   const audioCtxRef = useRef(null);
   const canvasRef = useRef(null);
+  const brushRef = useRef('#f59e0b');
 
   const playSound = (type) => {
     try {
@@ -44,7 +45,13 @@ export default function Zazi() {
     }
   };
 
-  const clearPaint = () => setPaint('');
+  const clearPaint = () => {
+    const c = canvasRef.current;
+    const ctx = c?.getContext('2d');
+    if (ctx) ctx.clearRect(0, 0, c.width, c.height);
+    setPaint('');
+    storageEngine.set(PAINT_KEY, '');
+  };
 
   useEffect(() => {
     storageEngine.get(PAINT_KEY).then((v) => setPaint(v || ''));
@@ -56,6 +63,8 @@ export default function Zazi() {
     let painting = false;
     const start = (e) => {
       painting = true;
+      if (e.cancelable) e.preventDefault();
+      ctx.strokeStyle = brushRef.current;
       const rect = c.getBoundingClientRect();
       const pos = e.touches ? e.touches[0] : e;
       ctx.beginPath();
@@ -63,7 +72,7 @@ export default function Zazi() {
     };
     const move = (e) => {
       if (!painting) return;
-      e.preventDefault();
+      if (e.cancelable) e.preventDefault();
       const rect = c.getBoundingClientRect();
       const pos = e.touches ? e.touches[0] : e;
       ctx.lineTo(pos.clientX - rect.left, pos.clientY - rect.top);
@@ -146,7 +155,10 @@ export default function Zazi() {
               {ANIMALS.map((a, i) => (
                 <button
                   key={i}
-                  onClick={() => setPaint(a.color)}
+                  onClick={() => {
+                    setPaint(a.color);
+                    brushRef.current = a.color;
+                  }}
                   className={`w-10 h-10 rounded-full border-2 border-white transition-all ${paint === a.color ? 'ring-4 ring-white scale-110' : ''}`}
                   style={{ backgroundColor: a.color }}
                 />

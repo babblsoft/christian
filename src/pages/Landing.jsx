@@ -100,9 +100,9 @@ export default function Landing() {
               </span>
             </div>
             <div>
-              <a href="/login" className="btn-glow px-5 py-2.5 text-lg font-medium">
+              <Link to="/login" className="btn-glow px-5 py-2.5 text-lg font-medium">
                 Enter the Hub
-              </a>
+              </Link>
             </div>
           </nav>
 
@@ -160,9 +160,9 @@ export default function Landing() {
             <h3 className="text-2xl font-bold text-slate-800 mb-2">Epico AI Mentor</h3>
             <p className="text-slate-500 mb-4">{epico.subtitle}</p>
             <p className="text-sm text-slate-500 leading-relaxed">{epico.description}</p>
-            <a href="/login" className="mt-4 inline-flex items-center gap-2 px-5 py-2.5 rounded-xl bg-emerald-500 text-white font-medium hover:bg-emerald-600 transition-colors">
+            <Link to="/login" className="mt-4 inline-flex items-center gap-2 px-5 py-2.5 rounded-xl bg-emerald-500 text-white font-medium hover:bg-emerald-600 transition-colors">
               <Star className="w-4 h-4" /> Connect with Epico
-            </a>
+            </Link>
           </motion.div>
         </section>
 
@@ -254,12 +254,12 @@ export default function Landing() {
               Enter as a child to explore their world, or as a parent to manage the hub.
             </p>
             <div className="flex flex-col md:flex-row gap-3 justify-center">
-              <a href="/login" className="btn-glow px-8 py-3.5 text-lg font-medium">
+              <Link to="/login" className="btn-glow px-8 py-3.5 text-lg font-medium">
                 Enter as a Child
-              </a>
-              <a href="/login" className="px-8 py-3.5 text-lg font-medium border border-white/60 bg-white/50 hover:bg-white/70 transition-colors">
+              </Link>
+              <Link to="/login" className="px-8 py-3.5 text-lg font-medium border border-white/60 bg-white/50 hover:bg-white/70 transition-colors">
                 Parent PIN: 1234
-              </a>
+              </Link>
             </div>
           </motion.div>
         </section>

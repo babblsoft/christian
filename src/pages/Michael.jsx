@@ -1,6 +1,6 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useRef } from 'react';
 import { motion } from 'framer-motion';
-import { Star, Palette, Dropper, ArrowRight } from 'lucide-react';
+import { Star, Palette, ArrowRight } from 'lucide-react';
 import { StarWallet } from '../components/StarWallet';
 import { GlassPanel, GlassCard } from '../components/GlassPanel';
 import { storageEngine } from '../services/storageEngine';
@@ -23,6 +23,8 @@ export default function Michael() {
   const [colorDone, setColorDone] = useState(false);
 
   const [paint, setPaint] = useState('');
+  const canvasRef = useRef(null);
+  const brushRef = useRef('#ef4444');
 
   const COLOR_OPTIONS = [
     { id: 'red', name: 'Red', emoji: '🔴', hex: '#ef4444' },
@@ -81,7 +83,13 @@ export default function Michael() {
     setColorDone(false);
   };
 
-  const clearPaint = () => setPaint('');
+  const clearPaint = () => {
+    const c = canvasRef.current;
+    const ctx = c?.getContext('2d');
+    if (ctx) ctx.clearRect(0, 0, c.width, c.height);
+    setPaint('');
+    storageEngine.set(PAINT_KEY, '');
+  };
 
   useEffect(() => {
     const c = canvasRef.current;
@@ -89,42 +97,48 @@ export default function Michael() {
     const ctx = c.getContext('2d');
     ctx.lineWidth = 4;
     ctx.lineCap = 'round';
-    ctx.strokeStyle = '#ef4444';
-    c.addEventListener('mousedown', (e) => {
+
+    let drawing = false;
+    const point = (e) => {
       const rect = c.getBoundingClientRect();
+      const src = e.touches ? e.touches[0] : e;
+      return { x: src.clientX - rect.left, y: src.clientY - rect.top };
+    };
+    const start = (e) => {
+      if (e.cancelable) e.preventDefault();
+      drawing = true;
+      ctx.strokeStyle = brushRef.current;
+      const p = point(e);
       ctx.beginPath();
-      ctx.moveTo(e.clientX - rect.left, e.clientY - rect.top);
-      c.onmousemove = (ev) => {
-        ctx.lineTo(ev.clientX - rect.left, ev.clientY - rect.top);
-        ctx.stroke();
-      };
-      c.onmouseup = () => {
-        c.onmousemove = null;
-        c.onmouseup = null;
-      };
-    });
-    c.addEventListener('touchstart', (e) => {
-      e.preventDefault();
-      const rect = c.getBoundingClientRect();
-      ctx.beginPath();
-      ctx.moveTo(e.touches[0].clientX - rect.left, e.touches[0].clientY - rect.top);
-      c.ontouchmove = (ev) => {
-        ev.preventDefault();
-        const tt = e.touches[0];
-        ctx.lineTo(tt.clientX - rect.left, tt.clientY - rect.top);
-        ctx.stroke();
-      };
-      c.ontouchend = () => {
-        c.ontouchmove = null;
-        c.ontouchend = null;
-      };
-    }, { passive: false });
+      ctx.moveTo(p.x, p.y);
+    };
+    const move = (e) => {
+      if (!drawing) return;
+      if (e.cancelable) e.preventDefault();
+      const p = point(e);
+      ctx.lineTo(p.x, p.y);
+      ctx.stroke();
+    };
+    const end = () => {
+      drawing = false;
+    };
+
+    c.addEventListener('mousedown', start);
+    c.addEventListener('mousemove', move);
+    c.addEventListener('mouseup', end);
+    c.addEventListener('mouseleave', end);
+    c.addEventListener('touchstart', start, { passive: false });
+    c.addEventListener('touchmove', move, { passive: false });
+    c.addEventListener('touchend', end);
+
     return () => {
-      const c = canvasRef.current;
-      if (c) {
-        c.removeEventListener('mousedown', (e) => {});
-        c.removeEventListener('touchstart', (e) => {});
-      }
+      c.removeEventListener('mousedown', start);
+      c.removeEventListener('mousemove', move);
+      c.removeEventListener('mouseup', end);
+      c.removeEventListener('mouseleave', end);
+      c.removeEventListener('touchstart', start);
+      c.removeEventListener('touchmove', move);
+      c.removeEventListener('touchend', end);
     };
   }, []);
 
@@ -228,7 +242,10 @@ export default function Michael() {
               {COLOR_OPTIONS.map((c) => (
                 <button
                   key={c.id}
-                  onClick={() => setPaint(c.hex)}
+                  onClick={() => {
+                    setPaint(c.hex);
+                    brushRef.current = c.hex;
+                  }}
                   className={`w-8 h-8 rounded-full border-2 border-white transition-all ${paint === c.hex ? 'ring-4 ring-white scale-110' : ''}`}
                   style={{ backgroundColor: c.hex }}
                 />

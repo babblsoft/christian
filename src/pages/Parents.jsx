@@ -1,7 +1,5 @@
-import React, { useState, useEffect } from 'react';
-import { motion } from 'framer-motion';
-import { Star, Users, Plus, Check, Trash2, Save, Upload, Download, RotateCw, ShieldCheck, Bell } from 'lucide-react';
-import { StarWallet } from '../components/StarWallet';
+import React, { useState, useEffect, useRef } from 'react';
+import { Star, Users, Plus, Check, Trash2, Upload, Download, ShieldCheck } from 'lucide-react';
 import { GlassPanel, GlassCard } from '../components/GlassPanel';
 import { storageEngine } from '../services/storageEngine';
 
@@ -24,6 +22,7 @@ export default function Parents() {
   ]);
   const [newReward, setNewReward] = useState('');
   const [newRewardCost, setNewRewardCost] = useState('');
+  const fileInputRef = useRef(null);
 
   useEffect(() => {
     const load = async () => {
@@ -32,8 +31,12 @@ export default function Parents() {
         s[c.id] = Number(await storageEngine.get(`stars:${c.id}`) || 0);
       }
       setStars(s);
-      storageEngine.get('parents:tasks').then((v) => setTasks(v || []));
-      storageEngine.get('parents:rewards').then((v) => setRewards(v || []));
+      storageEngine.get('parents:tasks').then((v) => {
+        if (Array.isArray(v)) setTasks(v);
+      });
+      storageEngine.get('parents:rewards').then((v) => {
+        if (Array.isArray(v)) setRewards(v);
+      });
     };
     load();
   }, []);
@@ -112,8 +115,12 @@ export default function Parents() {
           s[c.id] = Number(await storageEngine.get(`stars:${c.id}`) || 0);
         }
         setStars(s);
-        storageEngine.get('parents:tasks').then((v) => setTasks(v || []));
-        storageEngine.get('parents:rewards').then((v) => setRewards(v || []));
+        storageEngine.get('parents:tasks').then((v) => {
+          if (Array.isArray(v)) setTasks(v);
+        });
+        storageEngine.get('parents:rewards').then((v) => {
+          if (Array.isArray(v)) setRewards(v);
+        });
         alert('Family data restored successfully!');
       } catch (err) {
         alert('Invalid backup file.');
@@ -135,10 +142,13 @@ export default function Parents() {
           <button onClick={handleExport} className="px-4 py-2 rounded-xl bg-emerald-500 text-white text-sm font-bold hover:bg-emerald-600 transition-colors flex items-center gap-2">
             <Download className="w-4 h-4" /> Backup JSON
           </button>
-          <button className="px-4 py-2 rounded-xl bg-white/60 border border-white/70 text-sm font-bold text-slate-700 hover:bg-white/80 transition-colors flex items-center gap-2">
+          <button
+            onClick={() => fileInputRef.current?.click()}
+            className="px-4 py-2 rounded-xl bg-white/60 border border-white/70 text-sm font-bold text-slate-700 hover:bg-white/80 transition-colors flex items-center gap-2"
+          >
             <Upload className="w-4 h-4" /> Restore
           </button>
-          <input type="file" accept=".json" onChange={handleImport} className="hidden" />
+          <input ref={fileInputRef} type="file" accept=".json" onChange={handleImport} className="hidden" />
         </div>
       </div>
 
@@ -254,13 +264,13 @@ export default function Parents() {
           <h3 className="text-lg font-bold text-slate-800 mb-4 flex items-center gap-2">
             <ShieldCheck className="w-5 h-5 text-emerald-500" /> Reward Manager
           </h3>
-          <form onSubmit={addReward} className="mb-6 flex gap-2">
+          <form onSubmit={addReward} className="mb-6 flex flex-wrap gap-2">
             <input
               type="text"
               value={newReward}
               onChange={(e) => setNewReward(e.target.value)}
               placeholder="Reward name"
-              className="glass-input flex-1 text-sm"
+              className="glass-input flex-1 min-w-[120px] text-sm"
             />
             <input
               type="number"
@@ -269,24 +279,33 @@ export default function Parents() {
               placeholder="Cost"
               className="glass-input w-20 text-sm"
             />
-            <button type="submit" className="px-4 py-2 rounded-xl bg-emerald-500 text-white font-bold hover:bg-emerald-600 transition-colors text-sm">
+            <button type="submit" className="px-3 py-2 rounded-xl bg-emerald-500 text-white font-bold hover:bg-emerald-600 transition-colors text-sm">
               Add
             </button>
           </form>
           <div className="space-y-3">
             {rewards.map((r) => (
-              <div key={r.id} className="flex items-center justify-between gap-3 bg-white/40 p-3 rounded-xl border border-white/50">
-                <div>
-                  <div className="text-sm font-semibold text-slate-700">{r.name}</div>
-                  <div className="text-xs text-slate-500">{r.cost} stars</div>
+              <div key={r.id} className="bg-white/40 p-3 rounded-xl border border-white/50">
+                <div className="flex items-center justify-between gap-2 mb-2">
+                  <div className="min-w-0">
+                    <div className="text-sm font-semibold text-slate-700 truncate">{r.name}</div>
+                    <div className="text-xs text-slate-500">{r.cost} stars</div>
+                  </div>
+                  <button
+                    onClick={() => deleteReward(r.id)}
+                    className="p-1 shrink-0 text-slate-400 hover:text-rose-500"
+                    title="Delete reward"
+                  >
+                    <Trash2 className="w-3 h-3" />
+                  </button>
                 </div>
-                <div className="flex gap-2">
+                <div className="flex flex-wrap gap-1">
                   {CHILDREN.map((c) => (
                     <button
                       key={c.id}
                       onClick={() => redeemReward(r, c.id)}
                       disabled={(stars[c.id] || 0) < r.cost}
-                      className={`px-2 py-1 rounded text-[10px] font-bold border transition-all ${
+                      className={`flex-1 min-w-[60px] px-2 py-1 rounded text-[10px] font-bold border transition-all ${
                         (stars[c.id] || 0) < r.cost
                           ? 'border-white/40 text-slate-400 bg-white/20 cursor-not-allowed'
                           : 'border-white/60 bg-white/60 text-slate-700 hover:bg-white/70'
@@ -295,12 +314,6 @@ export default function Parents() {
                       {c.name.split(' ')[0]}
                     </button>
                   ))}
-                  <button
-                    onClick={() => deleteReward(r.id)}
-                    className="p-1 text-slate-400 hover:text-rose-500"
-                  >
-                    <Trash2 className="w-3 h-3" />
-                  </button>
                 </div>
               </div>
             ))}

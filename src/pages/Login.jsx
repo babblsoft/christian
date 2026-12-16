@@ -16,7 +16,7 @@ const ROUTE_MAP = {
 
 export default function Login() {
   const navigate = useNavigate();
-  const { login, pinVerified, verifyPin } = useAuth();
+  const { login, verifyPin } = useAuth();
   const [code, setCode] = useState('');
   const [error, setError] = useState('');
   const [showPin, setShowPin] = useState(false);

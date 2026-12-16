@@ -1,16 +1,40 @@
 import React, { useState, useEffect } from 'react';
 import { Star } from 'lucide-react';
-import { useAuth } from '../contexts/AuthContext';
+import { GlassCard } from './GlassPanel';
 import { storageEngine } from '../services/storageEngine';
 
+const GRADIENTS = {
+  gold: 'linear-gradient(135deg,#fbbf24,#d97706)',
+  pink: 'linear-gradient(135deg,#ec4899,#db2777)',
+  red: 'linear-gradient(135deg,#ef4444,#dc2626)',
+  lavender: 'linear-gradient(135deg,#c4b5fd,#8b5cf6)',
+  cobalt: 'linear-gradient(135deg,#60a5fa,#2563eb)',
+  slate: 'linear-gradient(135deg,#94a3b8,#475569)',
+  emerald: 'linear-gradient(135deg,#34d399,#059669)',
+};
+
+const WALLET_COLORS = {
+  krack: 'cobalt',
+  krayz: 'cobalt',
+  somma: 'pink',
+  ostar: 'gold',
+  michael: 'red',
+  zazi: 'lavender',
+  parents: 'slate',
+};
+
 export function StarWallet({ userId, className = '' }) {
-  const { routes } = useAuth();
-  const theme = routes[userId] || routes.parents;
   const [stars, setStars] = useState(0);
   const [animate, setAnimate] = useState(false);
 
   useEffect(() => {
-    storageEngine.get(`stars:${userId}`).then((v) => setStars(Number(v || 0)));
+    let active = true;
+    storageEngine.get(`stars:${userId}`).then((v) => {
+      if (active) setStars(Number(v || 0));
+    });
+    return () => {
+      active = false;
+    };
   }, [userId]);
 
   const save = (n) => {
@@ -25,25 +49,18 @@ export function StarWallet({ userId, className = '' }) {
       <div className="flex items-center justify-between px-4 py-3">
         <div className="flex items-center gap-2">
           <div
-            className="w-9 h-9 rounded-2xl flex items-center justify-center shadow-lg border-2 border-white"
-            style={{
-              background:
-                theme.color === 'gold'
-                  ? 'linear-gradient(135deg,#fbbf24,#d97706)'
-                  : theme.color === 'pink'
-                  ? 'linear-gradient(135deg,#ec4899,#db2777)'
-                  : theme.color === 'red'
-                  ? 'linear-gradient(135deg,#ef4444,#dc2626)'
-                  : theme.color === 'lavender'
-                  ? 'linear-gradient(135deg,#c4b5fd,#8b5cf6)'
-                  : 'linear-gradient(135deg,#34d399,#059669)',
-            }}
+            className={`w-9 h-9 rounded-2xl flex items-center justify-center shadow-lg border-2 border-white transition-transform duration-300 ${
+              animate ? 'scale-110' : 'scale-100'
+            }`}
+            style={{ background: GRADIENTS[WALLET_COLORS[userId]] || GRADIENTS.emerald }}
           >
             <Star className="w-5 h-5 text-white" />
           </div>
           <div>
             <div className="text-xs font-medium text-slate-500 uppercase tracking-wider">Star Wallet</div>
-            <div className="text-2xl font-bold text-slate-800">{stars} <span className="text-lg text-slate-500">stars</span></div>
+            <div className="text-2xl font-bold text-slate-800">
+              {stars} <span className="text-lg text-slate-500">stars</span>
+            </div>
           </div>
         </div>
         <div className="hidden sm:block text-xs text-slate-500">
@@ -67,3 +84,5 @@ export function StarWallet({ userId, className = '' }) {
     </GlassCard>
   );
 }
+
+export default StarWallet;

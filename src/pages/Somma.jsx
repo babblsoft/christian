@@ -84,10 +84,14 @@ export default function Somma() {
   const currentQ = TRIVIA_QUESTIONS[qIndex];
   const nextQuestion = () => {
     setSelected(null);
-    setQIndex((i) => (i + 1) % TRIVIA_QUESTIONS.length);
+    if (qIndex + 1 >= TRIVIA_QUESTIONS.length) {
+      setTriviaDone(true);
+      return;
+    }
+    setQIndex(qIndex + 1);
   };
   const pickAnswer = (opt) => {
-    if (selected) return;
+    if (selected !== null) return;
     setSelected(opt);
     if (opt === currentQ.answer) {
       setTriviaScore((s) => s + 1);

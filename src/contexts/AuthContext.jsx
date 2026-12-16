@@ -47,7 +47,7 @@ export function AuthProvider({ children }) {
       setPinVerified(true);
       return true;
     }
-    setUser(CHILD_PROFILES[routeKey]);
+    setUser(CHILD_PROFILES[routeKey.toLowerCase()] || null);
     return true;
   };
 
